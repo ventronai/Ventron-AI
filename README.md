@@ -95,3 +95,35 @@ MESSENGER_APPSTATE_PATH=./secrets/messenger-appstate.json
 **Deployment limitation:** the current official Page API transport in `src/platform/messenger.js` is still a placeholder and returns `MESSENGER_TRANSPORT_NOT_CONNECTED`. A successful Railway health check only proves the Node service is running; it does not mean official Messenger replies are operational. Implement and test the Graph API send transport before announcing the bot as fully connected.
 
 The optional unofficial effects adapter is disabled by default. Enabling it requires a compatible private AppState file mounted or securely supplied on the Railway service. Do not put AppState JSON into GitHub or send it in chat.
+
+
+## Multi-platform deployment
+
+The repository includes deployment manifests for multiple Node.js hosting platforms:
+
+### Railway
+- Uses `railway.json`.
+- Connect the GitHub repository and select `feature/native-messenger-effects` for a preview deployment.
+- Build with Nixpacks and start with `npm start`.
+- Health check: `/health`.
+
+### Render
+- Uses `render.yaml` (Blueprint).
+- Create a new Blueprint from the GitHub repository and select the feature branch.
+- Review the service plan and environment variables, then apply.
+- Health check: `/health`.
+
+### Replit
+- Uses `.replit` and `replit.md`.
+- Import the GitHub repository, install packages with `npm install`, then Run.
+- For a public endpoint, create a Replit Deployment and configure Secrets.
+
+### Docker / VPS / any container host
+- Build: `docker build -t ventron-ai .`
+- Run: `docker run --rm -p 3000:3000 -e PORT=3000 -e HOST=0.0.0.0 ventron-ai`
+- Supply required credentials as environment variables or a secure secret manager.
+
+### Procfile-compatible hosts
+- The root `Procfile` declares `web: npm start`.
+
+**Important:** these manifests make the project deployable on the platforms; they do not create hosting accounts, authorize provider access, or launch services automatically. Deploy each provider from its dashboard. A green `/health` response confirms the Node service is running only. The Official Meta Messenger Page API send transport remains a placeholder and must be completed before real Page messages can be sent.
