@@ -12,14 +12,8 @@ class VentronWebhookServer {
       );
     }
 
-    if (!core) {
-      throw new Error(
-        'Ventron Core instance is required.'
-      );
-    }
-
     this.config = config;
-    this.core = core;
+    this.core = core || null;
 
     this.path =
       process.env.WEBHOOK_PATH ||
@@ -42,6 +36,12 @@ class VentronWebhookServer {
       rejected: 0,
       errors: 0
     };
+  }
+
+  setCore(core) {
+    if (!core) throw new Error('Ventron Core instance is required.');
+    this.core = core;
+    return true;
   }
 
   verifyRequestToken(token) {
@@ -150,11 +150,13 @@ class VentronWebhookServer {
     );
   }
 
-  async handle(
-    req,
-    res,
-    url
-  ) {
+  async handle(req, res, url) {
+    url = url || new URL(req.url, 'http://' + (req.headers.host || 'localhost'));
+
+    if (!this.core) {
+      this.sendJSON(res, 503, { success: false, error: 'WEBHOOK_CORE_NOT_CONNECTED' });
+      return true;
+    }
 
     this.stats.received++;
 
@@ -463,18 +465,14 @@ class VentronWebhookServer {
 
     this.started = true;
 
-    this.core.logger.info(
-      'Webhook Gateway connected.'
-    );
+    this.core?.logger?.info('Webhook Gateway connected.');
   }
 
   async stop() {
 
     this.started = false;
 
-    this.core.logger.info(
-      'Webhook Gateway disconnected.'
-    );
+    this.core?.logger?.info('Webhook Gateway disconnected.');
   }
 
   getStatus() {

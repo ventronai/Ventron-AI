@@ -29,6 +29,7 @@ const ResponseEngine = require('../response/engine');
 
 const PlatformManager = require('../platform/manager');
 const MessengerAdapter = require('../platform/messenger');
+const UnofficialMessengerAdapter = require('../platform/unofficial-messenger');
 
 const SelfTest = require('./selftest');
 
@@ -145,6 +146,17 @@ class VentronCore extends EventEmitter {
         config
       );
 
+    this.unofficialMessenger =
+      new UnofficialMessengerAdapter(config);
+
+    this.unofficialMessenger.on('warning', message => {
+      this.logger.warn('Unofficial Messenger adapter:', message);
+    });
+
+    this.unofficialMessenger.on('error', error => {
+      this.logger.error('Unofficial Messenger adapter error:', error);
+    });
+
 
     /* ═══════════════════════════════════════
        SELF TEST
@@ -165,9 +177,7 @@ class VentronCore extends EventEmitter {
     );
 
 
-    this.webhook.setCore(
-      this
-    );
+    this.webhook.setCore(this);
 
 
     this.connectPipelines();
@@ -185,27 +195,17 @@ class VentronCore extends EventEmitter {
      * Event Gateway → Router
      */
 
-    this.eventGateway.on(
-      'event',
-      async event => {
-
-        try {
-
-          await this.messageRouter.route(
-            event
-          );
-
-        } catch (error) {
-
-          this.logger.error(
-            'Message router error:',
-            error
-          );
-
-        }
-
+    const routeGatewayEvent = async event => {
+      try {
+        await this.messageRouter.route(event);
+      } catch (error) {
+        this.logger.error('Message router error:', error);
       }
-    );
+    };
+
+    this.eventGateway.on('event', routeGatewayEvent);
+    this.eventGateway.on('message', routeGatewayEvent);
+    this.eventGateway.on('command', routeGatewayEvent);
 
 
     /*
@@ -246,9 +246,19 @@ class VentronCore extends EventEmitter {
 
         try {
 
-          await this.commandEngine.execute(
-            context
+          const event = context.event || {};
+          const commandResult = await this.commandEngine.handler.execute(
+            event.message || '',
+            {
+              core: this,
+              event,
+              platform: event.source || 'messenger',
+              recipient: event.thread?.id || event.user?.id || null
+            }
           );
+          if (!commandResult.handled) {
+            this.logger.warn('Command was not handled:', commandResult.reason);
+          }
 
         } catch (error) {
 
@@ -456,6 +466,8 @@ class VentronCore extends EventEmitter {
 
     await this.messenger.start();
 
+    await this.unofficialMessenger.start();
+
     await this.webhook.start();
 
 
@@ -515,10 +527,7 @@ class VentronCore extends EventEmitter {
       typeof adapter.normalize === 'function'
     ) {
 
-      event =
-        adapter.normalize(
-          payload
-        );
+      event = await adapter.normalize(payload);
     }
 
 
@@ -665,6 +674,9 @@ class VentronCore extends EventEmitter {
       messenger:
         this.messenger.getStatus(),
 
+      unofficialMessenger:
+        this.unofficialMessenger.getStatus(),
+
       webhook:
         this.webhook.getStatus(),
 
@@ -694,6 +706,8 @@ class VentronCore extends EventEmitter {
       await this.webhook.stop();
 
       await this.messenger.stop();
+
+      await this.unofficialMessenger.stop();
 
       await this.platformManager.stop();
 

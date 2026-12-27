@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: ventron-ai
+    runtime: node
+    plan: free
+    branch: feature/native-messenger-effects
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: MESSENGER_VERIFY_TOKEN
+        sync: false
+      - key: MESSENGER_APP_SECRET
+        sync: false
+      - key: MESSENGER_PAGE_ACCESS_TOKEN
+        sync: false
+      - key: MESSENGER_API_VERSION
+        value: v21.0
+      - key: MESSENGER_UNOFFICIAL_ENABLED
+        value: "false"

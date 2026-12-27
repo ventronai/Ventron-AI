@@ -6,9 +6,10 @@
   "type": "commonjs",
   "scripts": {
     "start": "node index.js",
-    "server": "node server.js",
+    "server": "npm start",
     "dev": "node --watch index.js",
-    "dev:server": "node --watch server.js"
+    "dev:server": "npm run dev",
+    "check": "node --check index.js && node --check src/core/manager.js && node --check src/webhook/sever.js && node --check src/events/gateway.js && node --check src/platform/messenger.js && node --check src/platform/unofficial-messenger.js && node --check src/commands/modules/effect.js"
   },
   "keywords": [
     "ventron-ai",
@@ -22,6 +23,6 @@
   "author": "Zihad",
   "license": "MIT",
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.12.0"
   }
 }

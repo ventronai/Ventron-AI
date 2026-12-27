@@ -1,0 +1,10 @@
+run = "npm start"
+entrypoint = "index.js"
+
+[deployment]
+run = ["sh", "-c", "npm start"]
+deploymentTarget = "cloudrun"
+
+[env]
+NODE_ENV = "production"
+HOST = "0.0.0.0"
