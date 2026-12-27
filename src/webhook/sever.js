@@ -150,11 +150,8 @@ class VentronWebhookServer {
     );
   }
 
-  async handle(
-    req,
-    res,
-    url
-  ) {
+  async handle(req, res, url) {
+    url = url || new URL(req.url, 'http://' + (req.headers.host || 'localhost'));
 
     if (!this.core) {
       this.sendJSON(res, 503, { success: false, error: 'WEBHOOK_CORE_NOT_CONNECTED' });
