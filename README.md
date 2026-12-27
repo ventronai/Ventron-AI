@@ -67,3 +67,31 @@ Set the required environment variables in Railway's Variables panel. Never put t
 - Keep `.env`, `secrets/`, AppState files and tokens out of Git.
 - Rotate any credential accidentally committed.
 - Do not use the unofficial adapter to bypass checkpoints or account enforcement.
+
+
+## Railway deployment checklist
+
+1. Connect the GitHub repository to a Railway project and select the `feature/native-messenger-effects` branch for preview deployment.
+2. Railway build: Nixpacks (configured in `railway.json`).
+3. Start command: `npm start`.
+4. Health check path: `/health`.
+5. Runtime: Node.js 22.12.0 or newer (declared in `package.json`).
+6. Add environment variables in Railway's Variables panel; do not commit secrets:
+
+```env
+HOST=0.0.0.0
+PORT=${{PORT}}
+MESSENGER_VERIFY_TOKEN=replace-with-a-long-random-value
+MESSENGER_APP_SECRET=
+MESSENGER_PAGE_ACCESS_TOKEN=
+MESSENGER_API_VERSION=v21.0
+MESSENGER_UNOFFICIAL_ENABLED=false
+MESSENGER_APPSTATE_PATH=./secrets/messenger-appstate.json
+```
+
+7. Generate a Railway public domain, then test `/`, `/status`, `/diagnostics` and `/health`.
+8. Configure the Meta webhook callback as `https://YOUR-RAILWAY-DOMAIN/webhook` and use the exact same `MESSENGER_VERIFY_TOKEN` in Meta.
+
+**Deployment limitation:** the current official Page API transport in `src/platform/messenger.js` is still a placeholder and returns `MESSENGER_TRANSPORT_NOT_CONNECTED`. A successful Railway health check only proves the Node service is running; it does not mean official Messenger replies are operational. Implement and test the Graph API send transport before announcing the bot as fully connected.
+
+The optional unofficial effects adapter is disabled by default. Enabling it requires a compatible private AppState file mounted or securely supplied on the Railway service. Do not put AppState JSON into GitHub or send it in chat.
