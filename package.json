@@ -9,7 +9,7 @@
     "server": "node server.js",
     "dev": "node --watch index.js",
     "dev:server": "node --watch server.js",
-    "check": "node --check index.js && node --check src/core/manager.js && node --check src/platform/unofficial-messenger.js && node --check src/commands/modules/effect.js"
+    "check": "node --check index.js && node --check src/core/manager.js && node --check src/webhook/sever.js && node --check src/events/gateway.js && node --check src/platform/messenger.js && node --check src/platform/unofficial-messenger.js && node --check src/commands/modules/effect.js"
   },
   "keywords": [
     "ventron-ai",
