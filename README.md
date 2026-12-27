@@ -1,2 +1,69 @@
-# Ventron-AI
-Ventron AI — Your Smart Digital Companion 🚀 Welcome to Ventron AI! Powered by advanced artificial intelligence, Ventron is designed to answer your questions, assist with daily tasks, generate creative ideas, and streamline your workflow in seconds. Smart, fast, and always ready to version v0.1.0
+# Ventron AI
+
+Ventron AI is a modular Node.js Messenger bot framework.
+
+## Runtime
+
+- Node.js 22.12.0 or newer
+- CommonJS
+- Official Meta Messenger webhook and Graph API integration is kept separate from the optional unofficial effects adapter.
+
+## Native Messenger effects (optional)
+
+The `!effect` command supports these effect names when the optional adapter is enabled:
+
+- Bubble: `love`, `gift`, `celebration`, `fire`
+- Avatar: `avatar_love`, `avatar_angry`, `avatar_laugh`, `avatar_cry`
+
+Examples:
+
+```text
+!effect list
+!effect fire Hello!
+!effect avatar_love
+```
+
+Avatar effects require an animated GIF attachment to render. FCA-NX 8.0.0 documents automatic matching GIF attachment for love, laugh and cry; angry requires the package's `avatar_angry.gif` asset. Effect rendering depends on Messenger client support and is not guaranteed.
+
+### Important: unofficial adapter
+
+Native effects are not part of the Official Meta Messenger Send API exposed by this project. This optional adapter uses `fca-nx`, an unofficial cookie/AppState-based Messenger client. It is separate from Meta's official Page API. Using unofficial automation may trigger Facebook checkpoints, account restrictions or other enforcement. Use only an account you control, understand the platform terms, and preferably test with a non-primary account. Never send passwords or AppState cookies in chat, issues, or commits.
+
+FCA-NX 8.x is published under AGPL-3.0-or-later. Review its license obligations before using/distributing Ventron in a closed-source or commercial deployment. It is intentionally not included as a mandatory dependency.
+
+### Setup
+
+1. Install Node.js 22.12.0+.
+2. Install project dependencies: `npm install`.
+3. If you accept the unofficial adapter and its license terms, install the optional package: `npm install fca-nx@8.0.0`.
+4. On your server only, create `secrets/messenger-appstate.json` containing the AppState JSON array exported by your own authorized account. Do not commit this file.
+5. Set environment variables:
+
+```env
+MESSENGER_UNOFFICIAL_ENABLED=true
+MESSENGER_APPSTATE_PATH=./secrets/messenger-appstate.json
+```
+
+6. Start with `npm start`.
+
+If the adapter is not enabled or AppState is missing, Ventron starts without the optional effects connection; `!effect` reports why it cannot send.
+
+## Official Meta Messenger setup
+
+Configure your Meta Page access token, app secret and webhook verify token on the deployment platform. The official Page API and webhook should be implemented/configured independently. The unofficial adapter does not replace Meta app review, Page permissions or webhook setup.
+
+## Railway
+
+Set the required environment variables in Railway's Variables panel. Never put tokens, app secrets, passwords or AppState JSON in GitHub. Use the generated Railway domain as the Meta webhook callback URL and configure the webhook path used by this project.
+
+## Scripts
+
+- `npm start` — start the runtime
+- `npm run check` — syntax-check key runtime files
+- `npm run dev` — restart on source changes
+
+## Security
+
+- Keep `.env`, `secrets/`, AppState files and tokens out of Git.
+- Rotate any credential accidentally committed.
+- Do not use the unofficial adapter to bypass checkpoints or account enforcement.
