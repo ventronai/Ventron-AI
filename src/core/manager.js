@@ -177,9 +177,7 @@ class VentronCore extends EventEmitter {
     );
 
 
-    this.webhook.setCore(
-      this
-    );
+    this.webhook.setCore(this);
 
 
     this.connectPipelines();
@@ -197,27 +195,17 @@ class VentronCore extends EventEmitter {
      * Event Gateway → Router
      */
 
-    this.eventGateway.on(
-      'event',
-      async event => {
-
-        try {
-
-          await this.messageRouter.route(
-            event
-          );
-
-        } catch (error) {
-
-          this.logger.error(
-            'Message router error:',
-            error
-          );
-
-        }
-
+    const routeGatewayEvent = async event => {
+      try {
+        await this.messageRouter.route(event);
+      } catch (error) {
+        this.logger.error('Message router error:', error);
       }
-    );
+    };
+
+    this.eventGateway.on('event', routeGatewayEvent);
+    this.eventGateway.on('message', routeGatewayEvent);
+    this.eventGateway.on('command', routeGatewayEvent);
 
 
     /*
@@ -539,10 +527,7 @@ class VentronCore extends EventEmitter {
       typeof adapter.normalize === 'function'
     ) {
 
-      event =
-        adapter.normalize(
-          payload
-        );
+      event = await adapter.normalize(payload);
     }
 
 
