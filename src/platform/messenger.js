@@ -38,7 +38,7 @@ class VentronMessengerAdapter
 
       apiVersion:
         process.env.MESSENGER_API_VERSION ||
-        'v1'
+        'v21.0'
     };
 
     this.mode =
